@@ -94,6 +94,9 @@ def decide(text, llm):
             reasons += problems + ["llm_missing"]
         elif not same(llm_value, regex_value):
             reasons += problems + [f"llm_disagreed {show(llm_value)} vs {show(regex_value)}"]
+        else:
+            # Weaker evidence than the arithmetic: two readers can fall into the same trap.
+            flags.append("confirmed_by_agreement_only")
     else:
         reasons += problems
         if regex_value is None and llm_value is not None:

@@ -149,6 +149,28 @@ Inspect one invoice (both readers, the merge status and the checks):
 python -m scripts.explain_invoice data/messy_invoices/INV-M-02.pdf
 ```
 
+## v2: UK electricity invoices
+
+v2 reads UK electricity invoices only, and reports Scope 2 emissions both location-based and market-based. Only the critical fields must be right: consumption (kWh), unit, energy type and billing period. The design and its rules are in `docs/v2-electricity-design.md`.
+
+What changed from v1:
+- **The invoice checks itself.** A consumption is confirmed when the invoice's own arithmetic agrees: line kWh x rate = line amount, the lines add up to the net, CURR - PREV = consumption, consumption x rate (+ days x daily charge) = amount. A label on its own is not proof.
+- **The arithmetic wins over a reader that disagrees.** When the LLM reads another number (for example the previous meter reading) that does not fit the arithmetic, the proved value is used and the conflict is recorded as `llm_disagreed`. When no check can run, both readers must read the same number.
+- **No layout-specific code.** The regex reader looks for what every electricity bill prints, not for one template's labels.
+- **Market-based emissions.** Zero only when the invoice states REGO for the whole supply. A green claim without REGO leaves the market-based value empty for a human to check; with no claim it falls back to the grid average. Export is never taken off the consumption.
+
+Run it on the dev set (Ollama should be running; without it, only values proved by the arithmetic are processed):
+
+```bash
+conda activate invoice-emissions
+python -m scripts.run_uk_pipeline --pdf-dir data/uk_electricity/dev --out output/uk_dev
+```
+
+This writes `output/uk_dev/results.xlsx` with three sheets: `Results` (processed invoices, both emissions and the audit trail: factor, source, year, market basis, evidence line), `Review queue` (invoices for a human, and market-based evidence to check) and `Summary`. Every reason and flag is explained in the design document.
+
+On the dev set (12 invoices, 5 layouts) the result matches the answer key on all 12: 6 processed, 6 sent to review because their readings and amounts contradict their consumption. On the three invoices where the LLM read the previous meter reading, the arithmetic kept the right value.
+This is not evidence: the code was written while looking at the dev set. The evidence will be one official run on 35 unseen invoices, which are locked (`data/uk_electricity/unseen-sha256.txt`). The run script refuses that folder without `--official-run`. The measurement plan is in the design document.
+
 ## Project structure
 
 ```
@@ -165,6 +187,11 @@ src/
   schema.py          invoice data model (Pydantic)
   factors.py         emission factor lookup and unit conversion
   calculate.py       emission calculation
+  uk_electricity.py  v2 regex reader: energy type, period, consumption and its checks
+  uk_decision.py     v2 decision: both readers together (rules 2 and 8)
+  uk_emissions.py    v2 location-based and market-based emissions
+  uk_pipeline.py     v2 end to end: folder in, decisions and emissions out
+  uk_report.py       v2 Excel workbook
 scripts/             invoice generators, evaluation, pipeline run
 tests/               unit tests and ground truth files
 data/                synthetic invoices and the emission factor table
@@ -186,8 +213,8 @@ docs/                experiment log, final exam, fresh set design and results, r
 
 - **v1.0:** the pipeline and its evaluation.
 - **v1.1:** a one-sheet workbook for a folder of invoices.
-- **v2:** several products per invoice, consistency checks (meter readings against consumption, line amounts against the net total, the billing period found in the text), market-based emissions for green electricity, more fuels, country-aware factors (see `docs/country-factors-design.md`), a better regex reader and a new unseen set to measure on.
-- **Later:** Streamlit interface.
+- **v2:** UK electricity invoices: consistency checks (meter readings against consumption, line amounts against the net total, the billing period found in the text), a layout-independent regex reader, location-based and market-based emissions with REGO evidence, and a new unseen set to measure on.
+- **Later:** several products per invoice, more fuels, country-aware factors (see `docs/country-factors-design.md`), a residual mix factor, a pro-rata rule for periods across a year, VAT and total checks, a Streamlit interface.
 
 See `docs/roadmap.md`.
 

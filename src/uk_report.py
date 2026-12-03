@@ -61,6 +61,7 @@ def summary_table(results):
         ("Market-based (tCO2e), invoices with a number", round(sum(r["market_kg"] for r in with_market) / 1000, 3)),
         ("Processed invoices without a market-based number", len(processed) - len(with_market)),
         ("LLM disagreed (rule 8)", sum(any(f.startswith("llm_disagreed") for f in r["flags"]) for r in results)),
+        ("Confirmed by agreement only", sum("confirmed_by_agreement_only" in r["flags"] for r in results)),
         ("LLM unavailable", sum("llm_unavailable" in r["flags"] for r in results)),
         ("Crashes", sum(any(x.startswith("crash ") for x in r["reasons"]) for r in results)),
     ]

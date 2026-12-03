@@ -49,7 +49,13 @@ LABEL = "Period 01 Jan 2025 - 31 Jan 2025\nElectricity\nConsumption 300 kWh"
 
 
 def test_with_no_check_the_readers_must_agree():
-    assert decide(LABEL, llm(300))["status"] == "process"
+    result = decide(LABEL, llm(300))
+    assert result["status"] == "process"
+    assert result["flags"] == ["confirmed_by_agreement_only"]
+
+
+def test_a_value_proved_by_the_arithmetic_is_not_marked_as_agreement_only():
+    assert decide(METER, llm(300))["flags"] == []
 
 
 def test_with_no_check_a_disagreement_goes_to_review():

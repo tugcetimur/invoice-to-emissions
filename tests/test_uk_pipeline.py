@@ -108,3 +108,11 @@ def test_the_dev_workbook_has_the_expected_rows_and_totals(dev_results, tmp_path
     assert summary["Location-based (tCO2e)"] == pytest.approx(expected_location / 1000, abs=0.001)
     assert (summary["Invoices"], summary["Processed automatically"], summary["Sent to review"]) == (12, 6, 6)
     assert summary["Crashes"] == 0
+    assert summary["Confirmed by agreement only"] == 0  # all six are proved by the arithmetic
+
+
+def test_the_summary_counts_values_confirmed_by_agreement_only():
+    text = "Period 01 Jan 2025 - 31 Jan 2025\nElectricity\nConsumption 300 kWh"
+    results = [process_uk_text(text, "a.pdf", lambda _: {"quantity": 300, "unit": "kWh"})]
+    summary = dict(zip(summary_table(results)["metric"], summary_table(results)["value"]))
+    assert summary["Confirmed by agreement only"] == 1
