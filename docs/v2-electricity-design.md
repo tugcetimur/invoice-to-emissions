@@ -239,6 +239,7 @@ Because one template dominates each group, results are reported **per invoice an
 - Review where the key says process (unneeded).
 - Crashes.
 - The `llm_disagreed` count (rule 8), and how many of those the regex got right.
+- The `confirmed_by_agreement_only` count, and how many of those are right. A silent error is most likely here.
 - The location-based total of the processed invoices against the key.
 
 **5. Predictions** (`docs/v2-predictions.md`, committed after the key and before the run)
@@ -254,10 +255,53 @@ Because one template dominates each group, results are reported **per invoice an
 - One command. The output is saved in `docs/v2-official-run-output.txt` and the results are written in `docs/v2-results.md`.
 - After the run the unseen set is "burned": any new claim needs a new unseen set.
 
-## To be decided
+## Review reasons and flags
 
-- Pro-rata policy for invoice periods that cross a year boundary.
-- Source and year of a UK residual mix factor.
-- All reasons for sending an invoice to review.
-- Risk: once the regex reader improves, both readers could agree on a wrong number (a meter reading, or one line of several). Rules 2 and 3 have to arrive together with the new regex reader, not after it.
-- Whether a gap below 1 kWh between the readings and the consumption (smart meter decimals, D-12: 164 vs 164.8) should pass. v2 uses an exact match.
+Every reason and flag the v2 code can write. A reason stops the invoice: it goes to review and gets no emissions. A flag is recorded and does not stop it.
+
+**Reasons that stop the invoice:**
+
+| Reason | Meaning | What a human checks |
+|---|---|---|
+| `period_not_found`, `period_ambiguous`, `period_invalid` | no date range, two different ranges, or an end before the start | the billing period |
+| `period_conflict A vs B` | the LLM read another period | which period is right |
+| `period_crosses_year` | the period spans two years; there is no pro-rata rule yet | the kWh to put in each year |
+| `gas_marker_found`, `energy_type_unknown` | gas words on the invoice, or no electricity marker | whether it is an electricity invoice |
+| `energy_type_conflict X vs electricity` | the LLM read another energy type | the energy type |
+| `consumption_not_found` | no priced line and no labelled consumption | the kWh |
+| `readings_mismatch X vs Y` | CURR - PREV is not the consumption | the readings, a multiplier, a meter exchange |
+| `amount_mismatch X vs Y` | consumption x rate (+ days x daily charge) is not the amount shown | the kWh and the rate |
+| `amount_check_not_run` | a unit rate is printed but no usage amount was found | the amount line |
+| `net_mismatch X vs Y` | the lines and the other charges do not add up to the net | a missing or doubled line |
+| `quantity_is_a_reading X` | the consumption equals a meter reading | the USED value |
+| `consumption_conflict X vs Y` | the priced lines and a labelled value differ | which value is the consumption |
+| `line_sign_unclear X` | a priced line has mixed signs | import or export |
+| `label_ambiguous X vs Y` | several different labelled values | which value is the consumption |
+| `label_only` or `net_not_found`, with `llm_missing` or `llm_disagreed X vs Y` | no check could run and the two readers did not agree | the kWh |
+| `llm_only X` | only the LLM found a value | the kWh |
+| `two_values_check_out X vs Y` | two different values both fit the arithmetic | which value is the consumption |
+| `possible_duplicate FILE` | same period and kWh as an earlier invoice in the batch | whether it is a copy |
+| `crash ERROR` | the PDF could not be read or the code failed | the file |
+
+**Market-based review** (the invoice is processed, the market-based value stays empty, the evidence goes to the review queue): `green_claim_without_rego`, `rego_without_scope`, `rego_partial`. The human checks the REGO evidence.
+
+**Flags (recorded, never stop the invoice):**
+- `llm_disagreed X vs Y`: the arithmetic proved the regex value and the LLM read another number (rule 8). The same text is a reason when no check could run.
+- `confirmed_by_agreement_only`: no check could run and both readers read the same number. This is weaker evidence than the arithmetic, so it is counted apart in every measurement.
+- `llm_unavailable`: the LLM did not answer; only the arithmetic could confirm values.
+- `supplier_claim_ignored`: the supplier's own emission claim (rule 7).
+- `onsite_generation_not_on_invoice`: the invoice exports energy; solar used on site is not on it (rule 6).
+- `factor_year_differs A vs B`: the period is in another year than the factor.
+
+**Described above but not built in v2:** `vat_mismatch`, `total_conflict`, `total_unresolved` (level 3 information, rule 4 and the VAT note) and the price plausibility check (covered by the line and net checks). They do not affect the critical fields and are not counted in the measurement. The dev key still lists them in `twist` as notes.
+
+## Decided for v2, and left for later
+
+| Point | In v2 | Left for later |
+|---|---|---|
+| Invoice periods that cross a year boundary | review (`period_crosses_year`) | split the kWh by days between the years |
+| UK residual mix factor | not used; brown tariffs fall back to the grid average (`market_basis = grid_average_fallback`) | add a residual mix factor with its source and year |
+| All reasons for review | listed in "Review reasons and flags" | - |
+| Both readers agreeing on a wrong number | rules 2 and 3 were built together with the regex reader; a value confirmed only by agreement is flagged `confirmed_by_agreement_only` and counted apart | a further check for invoices that print no rate and no readings |
+| A gap below 1 kWh between the readings and the consumption (D-12: 164 vs 164.8) | exact match; D-12 goes to review | a tolerance, only with a source for smart meter rounding |
+| VAT, two totals, price plausibility | not built (see above) | level 3 flags |
