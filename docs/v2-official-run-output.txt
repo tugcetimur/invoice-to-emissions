@@ -1,0 +1,65 @@
+PROCESS UK Electricity Bill 02 - Brown Power (Feb 2025).pdf  flags: llm_disagreed 12910 vs 420
+PROCESS UK Electricity Bill 17 - Solar Export & Grid (Jan 2025).pdf  flags: onsite_generation_not_on_invoice
+PROCESS UK Electricity Bill BW 02 - Feb 2025.pdf  flags: llm_disagreed 15880 vs 420
+REVIEW  UK_Electricity_Bill_Sample_01.pdf  reasons: readings_mismatch 53062 vs 321.7; amount_mismatch 105.19 vs 86.42  flags: factor_year_differs 2026 vs 2025
+REVIEW  UK_Electricity_Bill_Sample_02.pdf  reasons: readings_mismatch 21047 vs 219.4; amount_mismatch 61.50 vs 54.18  flags: factor_year_differs 2026 vs 2025
+REVIEW  UK_Electricity_Bill_Sample_03.pdf  reasons: readings_mismatch 39643 vs 278.2; amount_mismatch 81.96 vs 73.96  flags: factor_year_differs 2026 vs 2025
+REVIEW  UK_Electricity_Bill_Sample_04.pdf  reasons: readings_mismatch 40033 vs 356.8; amount_mismatch 119.70 vs 102.33  flags: factor_year_differs 2026 vs 2025
+REVIEW  UK_Electricity_Bill_Sample_05.pdf  reasons: readings_mismatch 57839 vs 198.6; amount_mismatch 54.82 vs 48.71  flags: factor_year_differs 2026 vs 2025
+REVIEW  a828hax5_utility.pdf  reasons: readings_mismatch 341 vs 341.2; amount_mismatch 112.74 vs 97.15  flags: factor_year_differs 2026 vs 2025
+REVIEW  bry2d964_energy.pdf  reasons: readings_mismatch 251 vs 251.9; amount_mismatch 74.10 vs 66.48  flags: factor_year_differs 2026 vs 2025
+REVIEW  f59jubol_utility.pdf  reasons: readings_mismatch 226 vs 226.7; amount_mismatch 66.08 vs 59.76  flags: factor_year_differs 2026 vs 2025
+REVIEW  ir68ynbv_statement.pdf  reasons: readings_mismatch 382 vs 382.4; amount_mismatch 129.36 vs 112.76  flags: factor_year_differs 2026 vs 2025
+REVIEW  oad8lb8r_energy.pdf  reasons: readings_mismatch 295 vs 295.6; amount_mismatch 90.66 vs 81.34  flags: factor_year_differs 2026 vs 2025
+REVIEW  u18opcza_utility.pdf  reasons: readings_mismatch 276 vs 276.1; amount_mismatch 81.62 vs 74.92  flags: factor_year_differs 2026 vs 2025
+REVIEW  uqcu5wb7_statement.pdf  reasons: readings_mismatch 211 vs 211.5; amount_mismatch 57.82 vs 51.09  flags: factor_year_differs 2026 vs 2025
+REVIEW  y2x9ql0j_energy.pdf  reasons: readings_mismatch 318 vs 318.7; amount_mismatch 103.00 vs 88.63  flags: factor_year_differs 2026 vs 2025
+REVIEW  z9aoh00b_utility.pdf  reasons: readings_mismatch 187 vs 187.3; amount_mismatch 51.54 vs 45.27  flags: factor_year_differs 2026 vs 2025
+
+                                          metric  value
+                                        Invoices     17
+                         Processed automatically      3
+                                  Sent to review     14
+                  Market-based evidence to check      0
+                          Location-based (tCO2e)  0.228
+    Market-based (tCO2e), invoices with a number  0.228
+Processed invoices without a market-based number      0
+                          LLM disagreed (rule 8)      2
+                     Confirmed by agreement only      0
+                                 LLM unavailable      0
+                                         Crashes      0
+
+Written to output/uk_unseen/known_layouts/results.xlsx
+PROCESS UK BW Bill 01 - Standard Grid (Linear Layout).pdf  flags: factor_year_differs 2026 vs 2025
+REVIEW  UK Bill Format 3 - Eco-Green Graphic Statement.pdf  reasons: energy_type_unknown; period_not_found
+PROCESS UK Electricity Bill BW 08 - Green Clean (Jan 2025).pdf  flags: llm_disagreed 9 vs 390
+REVIEW  bill_01_brown.pdf  reasons: gas_marker_found; period_crosses_year  flags: confirmed_by_agreement_only
+REVIEW  bill_02_green.pdf  reasons: gas_marker_found; net_not_found; llm_disagreed 69100 vs 691  flags: factor_year_differs 2026 vs 2025
+REVIEW  bill_03_brown.pdf  reasons: gas_marker_found; period_crosses_year  flags: confirmed_by_agreement_only
+REVIEW  bill_04_brown.pdf  reasons: gas_marker_found; period_crosses_year  flags: confirmed_by_agreement_only
+REVIEW  bill_05_green.pdf  reasons: gas_marker_found; period_conflict 2026-04-10..2026-04-05 vs 2026-01-06..2026-04-05  flags: confirmed_by_agreement_only; factor_year_differs 2026 vs 2025
+REVIEW  bill_06_green.pdf  reasons: gas_marker_found  flags: confirmed_by_agreement_only; factor_year_differs 2026 vs 2025
+REVIEW  bill_07_brown.pdf  reasons: gas_marker_found; period_crosses_year  flags: confirmed_by_agreement_only
+REVIEW  bill_08_solar.pdf  reasons: gas_marker_found; period_conflict 2026-08-10..2026-08-05 vs 2026-05-07..2026-08-05; line_sign_unclear 1061; net_not_found  flags: factor_year_differs 2026 vs 2025
+REVIEW  bill_09_brown.pdf  reasons: gas_marker_found  flags: confirmed_by_agreement_only; factor_year_differs 2026 vs 2025
+REVIEW  bill_10_solar.pdf  reasons: gas_marker_found; line_sign_unclear 87; net_not_found  flags: factor_year_differs 2026 vs 2025
+REVIEW  bill_11_solar.pdf  reasons: gas_marker_found; line_sign_unclear 293; net_not_found  flags: factor_year_differs 2026 vs 2025
+REVIEW  bill_12_green.pdf  reasons: gas_marker_found  flags: confirmed_by_agreement_only; factor_year_differs 2026 vs 2025
+REVIEW  bill_13_solar.pdf  reasons: gas_marker_found; line_sign_unclear 137; net_not_found; period_crosses_year
+REVIEW  bill_14_solar.pdf  reasons: gas_marker_found; line_sign_unclear 290; net_not_found  flags: factor_year_differs 2026 vs 2025
+REVIEW  bill_15_green.pdf  reasons: gas_marker_found; net_not_found; llm_disagreed 24900 vs 249  flags: factor_year_differs 2026 vs 2025
+
+                                          metric  value
+                                        Invoices     18
+                         Processed automatically      2
+                                  Sent to review     16
+                  Market-based evidence to check      0
+                          Location-based (tCO2e)  0.143
+    Market-based (tCO2e), invoices with a number  0.074
+Processed invoices without a market-based number      0
+                          LLM disagreed (rule 8)      1
+                     Confirmed by agreement only      8
+                                 LLM unavailable      0
+                                         Crashes      0
+
+Written to output/uk_unseen/new_layouts/results.xlsx
