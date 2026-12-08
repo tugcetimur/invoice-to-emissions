@@ -85,7 +85,7 @@ Details: `docs/llm-experiments.md`, `docs/final-exam.md`, `docs/hybrid-results.m
 - I kept a development set and a test set, and did not tune anything on the test set.
 - Before every official run I wrote my predictions down and committed them. After the run I reported the results as they were, and treated the used set as "burned".
 - I separate **missed** values (nothing found, safe: a human fills it in) from **wrong** values (dangerous: they go silently into the report).
-- From the hybrid step on, I wrote the tests before the code (red, then green). There are 131 tests.
+- From the hybrid step on, I wrote the tests before the code (red, then green). There are 681 tests.
 - I wrote the code together with an AI assistant (Claude), which also acted as a tutor and explained every step. I chose the project and its scope, decided that conflicting readings always go to a human, asked how flagged invoices would reach a reviewer (which became the review queue sheet of the Excel report), proposed country-aware emission factors (planned for v2), wrote my own predictions for the fresh set before the official run, ran the commands and reviewed the results. Every number in this README comes from running the code on the committed data.
 
 ## Setup
@@ -169,7 +169,21 @@ python -m scripts.run_uk_pipeline --pdf-dir data/uk_electricity/dev --out output
 This writes `output/uk_dev/results.xlsx` with three sheets: `Results` (processed invoices, both emissions and the audit trail: factor, source, year, market basis, evidence line), `Review queue` (invoices for a human, and market-based evidence to check) and `Summary`. Every reason and flag is explained in the design document.
 
 On the dev set (12 invoices, 5 layouts) the result matches the answer key on all 12: 6 processed, 6 sent to review because their readings and amounts contradict their consumption. On the three invoices where the LLM read the previous meter reading, the arithmetic kept the right value.
-This is not evidence: the code was written while looking at the dev set. The evidence will be one official run on 35 unseen invoices, which are locked (`data/uk_electricity/unseen-sha256.txt`). The run script refuses that folder without `--official-run`. The measurement plan is in the design document.
+This is not evidence: the code was written while looking at the dev set.
+
+### Unseen set: one official run
+
+The evidence is one run on 35 unseen invoices, after the code freeze (tag `v2-freeze`), with the answer key and my predictions committed first. The invoices were locked (`data/uk_electricity/unseen-sha256.txt`) and the run script refuses that folder without `--official-run`.
+
+| | Known layouts | New layouts | Total |
+|---|---|---|---|
+| Invoices | 17 | 18 | 35 |
+| Outcome matches the key | 17 | 18 | **35** |
+| Processed | 3 | 2 | 5 |
+| Sent to review | 14 | 16 | 30 |
+| **Silent errors** | 0 | 0 | **0** |
+
+All 5 processed invoices have the right kWh, period, export and emissions. The LLM misread the consumption on 8 invoices (a meter reading, or a value 100 times too large) and the period on 2; the arithmetic and the review rules stopped every one. The price is a high review rate: 30 of 35. Full results: `docs/v2-results.md`.
 
 ## Project structure
 
@@ -207,14 +221,22 @@ docs/                experiment log, final exam, fresh set design and results, r
 - Difficult invoices go to review often: 7 of 13 on the messy set and 11 of 25 on the fresh set (3 of them unneeded). That is the price of zero silent errors, and it will need to come down for real use.
 - The fresh set result is one run of a deterministic model: a trend, not a guarantee. The gaps it showed are in `docs/fresh-set-results.md`.
 - On nine realistic synthetic UK invoices none was processed automatically (the regex reader finds nothing on those layouts, so the invoice type is confirmed by one reader only). Two of them got an indicative value and both matched the PDFs. Hand-checked findings: `docs/uk-samples-findings.md`.
+- v2 sends 30 of 35 unseen invoices to review. On one template the arithmetic did not run and a "Natural gas" line in the fuel-mix box was read as a gas marker (`docs/v2-results.md`).
 - Known problems with real invoices are listed in `docs/real-world-risks.md`.
 
 ## Roadmap
 
 - **v1.0:** the pipeline and its evaluation.
 - **v1.1:** a one-sheet workbook for a folder of invoices.
-- **v2:** UK electricity invoices: consistency checks (meter readings against consumption, line amounts against the net total, the billing period found in the text), a layout-independent regex reader, location-based and market-based emissions with REGO evidence, and a new unseen set to measure on.
-- **Later:** several products per invoice, more fuels, country-aware factors (see `docs/country-factors-design.md`), a residual mix factor, a pro-rata rule for periods across a year, VAT and total checks, a Streamlit interface.
+- **v2.0:** UK electricity invoices: consistency checks, a layout-independent regex reader, location-based and market-based emissions with REGO evidence. 0 silent errors on 35 unseen invoices.
+- **v3:** still UK electricity only, with updated rules to send fewer invoices to review while keeping zero silent errors:
+  - a fuel-mix line ("Natural gas 43%") is not a gas marker;
+  - the invoice's arithmetic checked on more layouts (rates such as `23.98p/kWh`, readings marked `(A)` or `(E)`);
+  - export credits shown after VAT read as export;
+  - a REGO statement that wraps onto the next line still counts as evidence;
+  - a pro-rata rule for billing periods that cross a year;
+  - a new unseen set to measure on.
+- **Later:** other fuels and countries, several products per invoice, country-aware factors (see `docs/country-factors-design.md`), a residual mix factor, VAT and total checks, a Streamlit interface.
 
 See `docs/roadmap.md`.
 
